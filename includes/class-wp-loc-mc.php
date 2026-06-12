@@ -11,6 +11,12 @@ class WP_LOC_MC {
     public $price_display;
     public $cart;
     public $order;
+    public $admin_page;
+    public $product_price_override;
+    public $widget;
+    public $shortcode;
+    public $block;
+    public $rates_cron;
 
     public static function instance() {
         if ( self::$instance === null ) {
@@ -20,15 +26,20 @@ class WP_LOC_MC {
     }
 
     private function __construct() {
-        // Settings always loads (the admin page needs it to enable the feature);
-        // the engine loads only when multi-currency is switched on.
+        // Settings and the admin page always load — the feature is enabled there.
         require_once WP_LOC_MC_PATH . 'includes/class-wp-loc-mc-settings.php';
+
+        if ( is_admin() ) {
+            require_once WP_LOC_MC_PATH . 'includes/admin/class-wp-loc-mc-admin-page.php';
+            $this->admin_page = new WP_LOC_MC_Admin_Page();
+        }
 
         if ( ! WP_LOC_MC_Settings::is_enabled() ) {
             return;
         }
 
         $this->load_engine();
+        $this->load_ui();
     }
 
     private function load_engine() {
@@ -51,5 +62,38 @@ class WP_LOC_MC {
         $this->price_display  = new WP_LOC_MC_Price_Display();
         $this->cart           = new WP_LOC_MC_Cart();
         $this->order          = new WP_LOC_MC_Order();
+    }
+
+    private function load_ui() {
+        require_once WP_LOC_MC_PATH . 'includes/switcher/class-wp-loc-mc-switcher.php';
+        require_once WP_LOC_MC_PATH . 'includes/switcher/class-wp-loc-mc-widget.php';
+        require_once WP_LOC_MC_PATH . 'includes/switcher/class-wp-loc-mc-shortcode.php';
+        require_once WP_LOC_MC_PATH . 'includes/switcher/class-wp-loc-mc-block.php';
+
+        $this->widget    = new WP_LOC_MC_Widget();
+        $this->shortcode = new WP_LOC_MC_Shortcode();
+        $this->block     = new WP_LOC_MC_Block();
+
+        require_once WP_LOC_MC_PATH . 'includes/services/class-wp-loc-mc-service-ecb.php';
+        require_once WP_LOC_MC_PATH . 'includes/services/class-wp-loc-mc-service-open-exchange-rates.php';
+        require_once WP_LOC_MC_PATH . 'includes/services/class-wp-loc-mc-service-fixer.php';
+        require_once WP_LOC_MC_PATH . 'includes/services/class-wp-loc-mc-rates-cron.php';
+
+        WP_LOC_MC_Exchange_Rates::register_service( 'ecb', new WP_LOC_MC_Service_ECB() );
+        WP_LOC_MC_Exchange_Rates::register_service( 'openexchangerates', new WP_LOC_MC_Service_Open_Exchange_Rates() );
+        WP_LOC_MC_Exchange_Rates::register_service( 'fixer', new WP_LOC_MC_Service_Fixer() );
+
+        $this->rates_cron = new WP_LOC_MC_Rates_Cron();
+
+        if ( is_admin() ) {
+            require_once WP_LOC_MC_PATH . 'includes/admin/class-wp-loc-mc-product-price-override.php';
+            $this->product_price_override = new WP_LOC_MC_Product_Price_Override();
+        }
+
+        add_action( 'wp_enqueue_scripts', function () {
+            if ( WP_LOC_MC_Settings::get_mode() === WP_LOC_MC_Settings::MODE_SWITCHER ) {
+                wp_enqueue_script( 'wp-loc-mc-switcher', WP_LOC_MC_URL . 'assets/mc-switcher.js', [], WP_LOC_MC_VERSION, true );
+            }
+        } );
     }
 }

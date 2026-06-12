@@ -14,8 +14,25 @@ class WP_LOC_MC_Resolver {
 
     private static $active = null;
 
+    const QUERY_VAR = 'wp_loc_mc_set_currency';
+
     public function __construct() {
         add_action( 'wp_loc_mc_switch_currency', [ $this, 'switch_currency' ] );
+        add_action( 'init', [ $this, 'handle_switch_request' ] );
+    }
+
+    /**
+     * No-JS/anchor entry point: ?wp_loc_mc_set_currency=USD → cookie + redirect.
+     */
+    public function handle_switch_request(): void {
+        if ( is_admin() || empty( $_GET[ self::QUERY_VAR ] ) ) {
+            return;
+        }
+
+        do_action( 'wp_loc_mc_switch_currency', (string) $_GET[ self::QUERY_VAR ] );
+
+        wp_safe_redirect( remove_query_arg( self::QUERY_VAR ) );
+        exit;
     }
 
     public static function get_active_currency(): string {
