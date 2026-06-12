@@ -1,0 +1,28 @@
+# WP-LOC Multi-currency
+
+Multi-currency for WooCommerce, language-aware via [WP-LOC](https://wp-loc.com/). A lightweight alternative to the WCML multi-currency stack.
+
+## Requires
+
+- WordPress 6.5+
+- [wp-loc](https://github.com/olegvalko-dev/wp-loc)
+- WooCommerce
+
+Independent of the `wp-loc-woocommerce` addon — either plugin works alone; together they cooperate (price overrides sync between product translations).
+
+## What it does
+
+- **Two modes**: currency follows the wp-loc language (1:1 map) or the customer picks via a switcher (cookie-based).
+- **Pricing**: base price × exchange rate with per-currency rounding, or per-product price overrides (`_price_<CODE>`, WPML-compatible meta).
+- **Exchange rates**: manual or auto-updated (OpenExchangeRates / Fixer / ECB) on a schedule.
+- **Cart & orders**: the order is created and locked in the active currency (`_order_currency` + `_wcml_order_currency`).
+- **Gateways**: each gateway declares supported currencies; unsupported gateways hide at checkout or convert before charge. Custom gateways (LiqPay, WayForPay, …) register via `WP_LOC_MC_Gateway_Registry::register( $gateway_id, $currencies, $opts )`.
+- **Analytics**: order totals normalized to the base currency for WC Analytics/Reports; multi-currency CSV export; backfill for historical orders.
+
+Multi-currency is **opt-in**: everything stays off until enabled in settings.
+
+## Settings
+
+`Multilingual → Multi-currency` in wp-admin (tabs: Currencies / Language map / Exchange rates / Switcher).
+
+Switcher on the front end: widget, `[wp_loc_currency_switcher]` shortcode, or the `wp-loc-mc/currency-switcher` block. In language mode the switcher renders nothing — currency follows the language switcher.
