@@ -22,6 +22,10 @@ class WP_LOC_MC {
     public $gateway_order_meta;
     public $gateway_admin;
     public $gateway_builtins;
+    public $analytics_normalizer;
+    public $analytics_stats;
+    public $analytics_dashboard;
+    public $analytics_backfill;
 
     public static function instance() {
         if ( self::$instance === null ) {
@@ -46,6 +50,7 @@ class WP_LOC_MC {
         $this->load_engine();
         $this->load_ui();
         $this->load_gateways();
+        $this->load_analytics();
     }
 
     private function load_engine() {
@@ -124,6 +129,29 @@ class WP_LOC_MC {
         if ( is_admin() ) {
             require_once WP_LOC_MC_PATH . 'includes/gateways/class-wp-loc-mc-gateway-admin.php';
             $this->gateway_admin = new WP_LOC_MC_Gateway_Admin();
+        }
+    }
+
+    private function load_analytics() {
+        $includes = [
+            'class-wp-loc-mc-analytics-normalizer',
+            'class-wp-loc-mc-analytics-stats',
+            'class-wp-loc-mc-analytics-dashboard',
+            'class-wp-loc-mc-analytics-backfill',
+        ];
+
+        foreach ( $includes as $file ) {
+            require_once WP_LOC_MC_PATH . "includes/analytics/{$file}.php";
+        }
+
+        $this->analytics_normalizer = new WP_LOC_MC_Analytics_Normalizer();
+        $this->analytics_stats      = new WP_LOC_MC_Analytics_Stats();
+
+        // The backfill listens for its cron event — must load outside admin too.
+        $this->analytics_backfill = new WP_LOC_MC_Analytics_Backfill();
+
+        if ( is_admin() ) {
+            $this->analytics_dashboard = new WP_LOC_MC_Analytics_Dashboard();
         }
     }
 }
