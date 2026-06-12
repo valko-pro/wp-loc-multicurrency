@@ -17,6 +17,11 @@ class WP_LOC_MC {
     public $shortcode;
     public $block;
     public $rates_cron;
+    public $gateway_hooks;
+    public $gateway_conversion;
+    public $gateway_order_meta;
+    public $gateway_admin;
+    public $gateway_builtins;
 
     public static function instance() {
         if ( self::$instance === null ) {
@@ -40,6 +45,7 @@ class WP_LOC_MC {
 
         $this->load_engine();
         $this->load_ui();
+        $this->load_gateways();
     }
 
     private function load_engine() {
@@ -95,5 +101,29 @@ class WP_LOC_MC {
                 wp_enqueue_script( 'wp-loc-mc-switcher', WP_LOC_MC_URL . 'assets/mc-switcher.js', [], WP_LOC_MC_VERSION, true );
             }
         } );
+    }
+
+    private function load_gateways() {
+        $includes = [
+            'class-wp-loc-mc-gateway-registry',
+            'class-wp-loc-mc-gateway-hooks',
+            'class-wp-loc-mc-gateway-conversion',
+            'class-wp-loc-mc-gateway-order-meta',
+            'class-wp-loc-mc-gateway-builtins',
+        ];
+
+        foreach ( $includes as $file ) {
+            require_once WP_LOC_MC_PATH . "includes/gateways/{$file}.php";
+        }
+
+        $this->gateway_hooks      = new WP_LOC_MC_Gateway_Hooks();
+        $this->gateway_conversion = new WP_LOC_MC_Gateway_Conversion();
+        $this->gateway_order_meta = new WP_LOC_MC_Gateway_Order_Meta();
+        $this->gateway_builtins   = new WP_LOC_MC_Gateway_Builtins();
+
+        if ( is_admin() ) {
+            require_once WP_LOC_MC_PATH . 'includes/gateways/class-wp-loc-mc-gateway-admin.php';
+            $this->gateway_admin = new WP_LOC_MC_Gateway_Admin();
+        }
     }
 }

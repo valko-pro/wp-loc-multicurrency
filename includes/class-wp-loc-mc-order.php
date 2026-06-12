@@ -20,7 +20,12 @@ class WP_LOC_MC_Order {
     public function lock_currency( $order ): void {
         $active = WP_LOC_MC_Resolver::get_active_currency();
 
-        $order->set_currency( $active );
+        // Gateway pre-charge conversion (priority 5) may have already moved the
+        // order to the base currency — record the display currency, keep theirs.
+        if ( ! $order->meta_exists( '_wcml_original_currency' ) ) {
+            $order->set_currency( $active );
+        }
+
         $order->update_meta_data( self::META_KEY, $active );
     }
 
