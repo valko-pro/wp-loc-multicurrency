@@ -10,10 +10,6 @@ class WP_LOC_MC_Widget extends WP_Widget {
             __( 'Currency Switcher (WP-LOC)', 'wp-loc-mc' ),
             [ 'description' => __( 'Lets the customer pick the shop currency.', 'wp-loc-mc' ) ]
         );
-
-        add_action( 'widgets_init', function () {
-            register_widget( $this );
-        } );
     }
 
     public function widget( $args, $instance ) {

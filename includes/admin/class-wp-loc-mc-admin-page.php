@@ -367,30 +367,34 @@ class WP_LOC_MC_Admin_Page {
             echo '<p><em>' . sprintf( esc_html__( 'Last updated: %s', 'wp-loc-mc' ), esc_html( wp_date( 'Y-m-d H:i', $updated_at ) ) ) . '</em></p>';
         }
 
-        $service = $config['rate_service'] ?? 'manual';
-        $services = [ 'manual' => __( 'Manual', 'wp-loc-mc' ) ];
-
-        foreach ( array_keys( WP_LOC_MC_Exchange_Rates::get_services() ) as $key ) {
-            $services[ $key ] = $key;
-        }
-
-        echo '<h2>' . esc_html__( 'Auto-update', 'wp-loc-mc' ) . '</h2><table class="form-table">';
-        echo '<tr><th scope="row">' . esc_html__( 'Service', 'wp-loc-mc' ) . '</th><td><select name="wp_loc_mc_rate_service">';
-
-        foreach ( $services as $key => $label ) {
-            echo '<option value="' . esc_attr( $key ) . '"' . selected( $service, $key, false ) . '>' . esc_html( $label ) . '</option>';
-        }
-
-        echo '</select></td></tr>';
-        echo '<tr><th scope="row">' . esc_html__( 'API key', 'wp-loc-mc' ) . '</th><td><input type="text" name="wp_loc_mc_rate_service_key" value="' . esc_attr( $config['rate_service_key'] ?? '' ) . '" class="regular-text"> <span class="description">' . esc_html__( 'Not needed for ECB.', 'wp-loc-mc' ) . '</span></td></tr>';
-        echo '<tr><th scope="row">' . esc_html__( 'Frequency', 'wp-loc-mc' ) . '</th><td><select name="wp_loc_mc_rate_refresh">';
-
-        foreach ( [ 'off' => __( 'Off', 'wp-loc-mc' ), 'daily' => __( 'Daily', 'wp-loc-mc' ), 'hourly' => __( 'Hourly', 'wp-loc-mc' ) ] as $val => $label ) {
-            echo '<option value="' . esc_attr( $val ) . '"' . selected( $config['rate_refresh'] ?? 'off', $val, false ) . '>' . esc_html( $label ) . '</option>';
-        }
-
-        echo '</select></td></tr></table>';
-        echo '<p><button type="submit" name="wp_loc_mc_fetch_now" value="1" class="button">' . esc_html__( 'Fetch now', 'wp-loc-mc' ) . '</button></p>';
+        // --- Auto-update via external rate API: feature disabled, code kept for re-enable ---
+        // $service = $config['rate_service'] ?? 'manual';
+        // $services = [ 'manual' => __( 'Manual', 'wp-loc-mc' ) ];
+        //
+        // if ( class_exists( 'WP_LOC_MC_Exchange_Rates' ) ) {
+        //     foreach ( array_keys( WP_LOC_MC_Exchange_Rates::get_services() ) as $key ) {
+        //         $services[ $key ] = $key;
+        //     }
+        // }
+        //
+        // echo '<h2>' . esc_html__( 'Auto-update', 'wp-loc-mc' ) . '</h2><table class="form-table">';
+        // echo '<tr><th scope="row">' . esc_html__( 'Service', 'wp-loc-mc' ) . '</th><td><select name="wp_loc_mc_rate_service">';
+        //
+        // foreach ( $services as $key => $label ) {
+        //     echo '<option value="' . esc_attr( $key ) . '"' . selected( $service, $key, false ) . '>' . esc_html( $label ) . '</option>';
+        // }
+        //
+        // echo '</select></td></tr>';
+        // echo '<tr><th scope="row">' . esc_html__( 'API key', 'wp-loc-mc' ) . '</th><td><input type="text" name="wp_loc_mc_rate_service_key" value="' . esc_attr( $config['rate_service_key'] ?? '' ) . '" class="regular-text"> <span class="description">' . esc_html__( 'Not needed for ECB.', 'wp-loc-mc' ) . '</span></td></tr>';
+        // echo '<tr><th scope="row">' . esc_html__( 'Frequency', 'wp-loc-mc' ) . '</th><td><select name="wp_loc_mc_rate_refresh">';
+        //
+        // foreach ( [ 'off' => __( 'Off', 'wp-loc-mc' ), 'daily' => __( 'Daily', 'wp-loc-mc' ), 'hourly' => __( 'Hourly', 'wp-loc-mc' ) ] as $val => $label ) {
+        //     echo '<option value="' . esc_attr( $val ) . '"' . selected( $config['rate_refresh'] ?? 'off', $val, false ) . '>' . esc_html( $label ) . '</option>';
+        // }
+        //
+        // echo '</select></td></tr></table>';
+        // echo '<p><button type="submit" name="wp_loc_mc_fetch_now" value="1" class="button">' . esc_html__( 'Fetch now', 'wp-loc-mc' ) . '</button></p>';
+        // --- end disabled ---
     }
 
     private function render_switcher_tab(): void {

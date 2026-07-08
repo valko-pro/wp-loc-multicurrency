@@ -81,20 +81,25 @@ class WP_LOC_MC {
         require_once WP_LOC_MC_PATH . 'includes/switcher/class-wp-loc-mc-shortcode.php';
         require_once WP_LOC_MC_PATH . 'includes/switcher/class-wp-loc-mc-block.php';
 
-        $this->widget    = new WP_LOC_MC_Widget();
+        add_action( 'widgets_init', function () {
+            register_widget( 'WP_LOC_MC_Widget' );
+        } );
+
         $this->shortcode = new WP_LOC_MC_Shortcode();
         $this->block     = new WP_LOC_MC_Block();
 
-        require_once WP_LOC_MC_PATH . 'includes/services/class-wp-loc-mc-service-ecb.php';
-        require_once WP_LOC_MC_PATH . 'includes/services/class-wp-loc-mc-service-open-exchange-rates.php';
-        require_once WP_LOC_MC_PATH . 'includes/services/class-wp-loc-mc-service-fixer.php';
-        require_once WP_LOC_MC_PATH . 'includes/services/class-wp-loc-mc-rates-cron.php';
-
-        WP_LOC_MC_Exchange_Rates::register_service( 'ecb', new WP_LOC_MC_Service_ECB() );
-        WP_LOC_MC_Exchange_Rates::register_service( 'openexchangerates', new WP_LOC_MC_Service_Open_Exchange_Rates() );
-        WP_LOC_MC_Exchange_Rates::register_service( 'fixer', new WP_LOC_MC_Service_Fixer() );
-
-        $this->rates_cron = new WP_LOC_MC_Rates_Cron();
+        // --- External rate-service auto-update: feature disabled, code kept for re-enable ---
+        // require_once WP_LOC_MC_PATH . 'includes/services/class-wp-loc-mc-service-ecb.php';
+        // require_once WP_LOC_MC_PATH . 'includes/services/class-wp-loc-mc-service-open-exchange-rates.php';
+        // require_once WP_LOC_MC_PATH . 'includes/services/class-wp-loc-mc-service-fixer.php';
+        // require_once WP_LOC_MC_PATH . 'includes/services/class-wp-loc-mc-rates-cron.php';
+        //
+        // WP_LOC_MC_Exchange_Rates::register_service( 'ecb', new WP_LOC_MC_Service_ECB() );
+        // WP_LOC_MC_Exchange_Rates::register_service( 'openexchangerates', new WP_LOC_MC_Service_Open_Exchange_Rates() );
+        // WP_LOC_MC_Exchange_Rates::register_service( 'fixer', new WP_LOC_MC_Service_Fixer() );
+        //
+        // $this->rates_cron = new WP_LOC_MC_Rates_Cron();
+        // --- end disabled ---
 
         if ( is_admin() ) {
             require_once WP_LOC_MC_PATH . 'includes/admin/class-wp-loc-mc-product-price-override.php';
