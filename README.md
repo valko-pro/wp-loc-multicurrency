@@ -1,8 +1,8 @@
 # WP-LOC Multi-currency
 
-Multi-currency for WooCommerce, language-aware via [WP-LOC](https://wp-loc.com/). A lightweight alternative to the WCML multi-currency stack.
+Language-aware multi-currency for WooCommerce via [WP-LOC](https://wp-loc.com/) — a lightweight alternative to the WCML multi-currency stack.
 
-## Requires
+## Requirements
 
 - WordPress 6.5+
 - [wp-loc](https://github.com/olegvalko-dev/wp-loc)
@@ -12,7 +12,7 @@ Independent of the `wp-loc-woocommerce` addon — either plugin works alone; tog
 
 ## What it does
 
-- **Two modes**: currency follows the wp-loc language (1:1 map) or the customer picks via a switcher (cookie-based).
+- **Two modes**: currency follows the wp-loc language (1:1 map), or the customer picks via a switcher (cookie-based).
 - **Pricing**: base price × exchange rate with per-currency rounding, or per-product price overrides (`_price_<CODE>`, WPML-compatible meta).
 - **Exchange rates**: manual or auto-updated (OpenExchangeRates / Fixer / ECB) on a schedule. Note: ECB does not publish UAH — for a UAH-based shop use OpenExchangeRates/Fixer or manual rates (an NBU service can be registered via `WP_LOC_MC_Exchange_Rates::register_service()`).
 - **Cart & orders**: the order is created and locked in the active currency (`_order_currency` + `_wcml_order_currency`).
@@ -26,3 +26,11 @@ Multi-currency is **opt-in**: everything stays off until enabled in settings.
 `Multilingual → Multi-currency` in wp-admin (tabs: Currencies / Language map / Exchange rates / Switcher).
 
 Switcher on the front end: widget, `[wp_loc_currency_switcher]` shortcode, or the `wp-loc-mc/currency-switcher` block. In language mode the switcher renders nothing — currency follows the language switcher.
+
+## Architecture
+
+The addon never patches wp-loc or WooCommerce — it only consumes their public filters and actions. Classes are prefixed `WP_LOC_MC_`, one module per file in `includes/`. Order currency is stored in the WPML-compatible `_order_currency` / `_wcml_order_currency` order meta keys; per-product overrides live in `_price_<CODE>` meta.
+
+## Install
+
+Standalone plugin — clone into `web/app/plugins/wp-loc-multicurrency/` and activate. Not distributed via Composer.
