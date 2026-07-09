@@ -4,16 +4,17 @@
 Plugin Name: WP-LOC Multi-currency
 Plugin URI: https://wp-loc.com/
 Description: Multi-currency for WooCommerce, language-aware via WP-LOC
-Version: 0.1.0
+Version: 0.1.1
 Requires Plugins: wp-loc, woocommerce
-Author: Oleg Valko
+Author: VALKO.PRO
+Author URI: https://valko.pro
 License: GPLv2 or later
 Text Domain: wp-loc-mc
 */
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'WP_LOC_MC_VERSION', '0.1.0' );
+define( 'WP_LOC_MC_VERSION', '0.1.1' );
 define( 'WP_LOC_MC_PATH', plugin_dir_path( __FILE__ ) );
 define( 'WP_LOC_MC_URL', plugin_dir_url( __FILE__ ) );
 define( 'WP_LOC_MC_BASENAME', plugin_basename( __FILE__ ) );
