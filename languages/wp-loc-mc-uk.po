@@ -1,0 +1,61 @@
+# Translation of WP-LOC Multi-currency in Ukrainian
+# Copyright (C) 2024 VALKO.PRO
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: WP-LOC Multi-currency 0.2.0\n"
+"Report-Msgid-Bugs-To: https://valko.pro\n"
+"POT-Creation-Date: 2026-07-09\n"
+"PO-Revision-Date: 2026-07-09\n"
+"Last-Translator: VALKO.PRO\n"
+"Language-Team: Ukrainian\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "WP-LOC Multi-currency requires both WP-LOC and WooCommerce to be active."
+msgstr "WP-LOC Multi-currency потребує активних плагінів WP-LOC та WooCommerce."
+
+msgid "Multi-currency"
+msgstr "Мультивалютність"
+
+msgid "Settings saved."
+msgstr "Налаштування збережено."
+
+msgid "Exchange rates updated from the service."
+msgstr "Курси валют оновлено з сервісу."
+
+msgid "Could not fetch exchange rates — check the service and API key."
+msgstr "Не вдалося отримати курси валют — перевірте сервіс та API-ключ."
+
+msgid "Multi-currency is disabled — enable it on the Currencies tab."
+msgstr "Мультивалютність вимкнено — увімкніть на вкладці «Валюти»."
+
+msgid "Currencies"
+msgstr "Валюти"
+
+msgid "Language map"
+msgstr "Мовна карта"
+
+msgid "Exchange rates"
+msgstr "Курси валют"
+
+msgid "Switcher"
+msgstr "Перемикач"
+
+msgid "Settings"
+msgstr "Налаштування"
+
+msgid "How it works"
+msgstr "Як це працює"
+
+msgid "Multi-currency for WooCommerce, language-aware via WP-LOC: each language can have its own display currency, managed on the Language map tab. Prices are converted on the fly using the exchange rates configured on the Exchange rates tab; the base currency is set in WooCommerce → Settings → General and is never touched by this plugin."
+msgstr "Мультивалютність для WooCommerce з підтримкою мов через WP-LOC: кожна мова може мати власну відображувану валюту, яка налаштовується на вкладці «Мовна карта». Ціни конвертуються в реальному часі за курсами з вкладки «Курси валют»; базова валюта задається в WooCommerce → Налаштування → Загальне і цим плагіном не змінюється."
+
+msgid "At checkout the active currency is locked onto the order (WooCommerce stores it natively as _order_currency). Item totals are already in the display currency because price filters run before WC calculates totals, so the order is stored in the customer's display currency — not the base currency."
+msgstr "При оформленні замовлення активна валюта фіксується на замовленні (WooCommerce зберігає її нативно як _order_currency). Суми товарів вже у відображуваній валюті, оскільки цінові фільтри спрацьовують до розрахунку підсумків WooCommerce — тому замовлення зберігається у валюті покупця, а не в базовій."
+
+msgid "The settings page has four tabs: Currencies (enable the feature, add/remove currencies, configure symbol and rounding), Language map (link each WP-LOC language to a currency or switch to customer-choice mode), Exchange rates (enter rates manually; auto-update via an external API is available but disabled by default), and Switcher (template and display options for the frontend currency switcher widget)."
+msgstr "Сторінка налаштувань має чотири вкладки: Валюти (увімкнути функцію, додати/видалити валюти, налаштувати символ і округлення), Мовна карта (прив'язати кожну мову WP-LOC до валюти або перейти в режим вибору покупцем), Курси валют (ввести курси вручну; автооновлення через зовнішній API доступне, але вимкнене за замовчуванням), Перемикач (шаблон і параметри відображення для віджета перемикача валют на фронтенді)."

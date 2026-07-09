@@ -247,7 +247,15 @@ class WP_LOC_MC_Admin_Page {
         }
 
         submit_button();
-        echo '</form></div>';
+        echo '</form>';
+
+        echo '<hr />';
+        echo '<h2>' . esc_html__( 'How it works', 'wp-loc-mc' ) . '</h2>';
+        echo '<p>' . esc_html__( 'Multi-currency for WooCommerce, language-aware via WP-LOC: each language can have its own display currency, managed on the Language map tab. Prices are converted on the fly using the exchange rates configured on the Exchange rates tab; the base currency is set in WooCommerce → Settings → General and is never touched by this plugin.', 'wp-loc-mc' ) . '</p>';
+        echo '<p>' . esc_html__( 'At checkout the active currency is locked onto the order (WooCommerce stores it natively as _order_currency). Item totals are already in the display currency because price filters run before WC calculates totals, so the order is stored in the customer\'s display currency — not the base currency.', 'wp-loc-mc' ) . '</p>';
+        echo '<p>' . esc_html__( 'The settings page has four tabs: Currencies (enable the feature, add/remove currencies, configure symbol and rounding), Language map (link each WP-LOC language to a currency or switch to customer-choice mode), Exchange rates (enter rates manually; auto-update via an external API is available but disabled by default), and Switcher (template and display options for the frontend currency switcher widget).', 'wp-loc-mc' ) . '</p>';
+
+        echo '</div>';
     }
 
     private function render_currencies_tab(): void {
