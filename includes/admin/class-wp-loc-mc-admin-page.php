@@ -3,83 +3,39 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 /**
- * Multilingual → Multi-currency admin page with four tabs:
- * Currencies / Language map / Exchange rates / Switcher.
- * Mimics the wp-loc settings page patterns.
+ * "Multi-currency" tab on the Multilingual → Settings screen:
+ * Currencies / Language map / Exchange rates / Switcher sections, one Save.
+ * Rendered and saved through the wp-loc settings extension hooks (the form,
+ * nonce and redirect belong to wp-loc).
  */
 class WP_LOC_MC_Admin_Page {
 
-    const PAGE_SLUG = 'wp-loc-multicurrency';
-
-    const TABS = [ 'currencies', 'language-map', 'exchange-rates', 'switcher' ];
+    const TAB = 'multicurrency';
 
     public function __construct() {
-        add_action( 'admin_menu', [ $this, 'register_page' ], 31 );
-        add_action( 'admin_init', [ $this, 'handle_save' ] );
+        add_filter( 'wp_loc_settings_tabs', [ $this, 'register_tab' ] );
+        add_action( 'wp_loc_settings_render_' . self::TAB, [ $this, 'render_tab' ] );
+        add_action( 'wp_loc_settings_save_' . self::TAB, [ $this, 'handle_save' ] );
     }
 
-    public function register_page(): void {
-        add_submenu_page(
-            'wp-loc',
-            __( 'Multi-currency', 'wp-loc-mc' ),
-            __( 'Multi-currency', 'wp-loc-mc' ),
-            'manage_options',
-            self::PAGE_SLUG,
-            [ $this, 'render_page' ]
-        );
-    }
+    public function register_tab( array $tabs ): array {
+        $tabs[ self::TAB ] = __( 'Multi-currency', 'wp-loc-mc' );
 
-    private function get_current_tab(): string {
-        $tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'currencies';
-
-        return in_array( $tab, self::TABS, true ) ? $tab : 'currencies';
+        return $tabs;
     }
 
     public function handle_save(): void {
-        if ( ! isset( $_POST['wp_loc_mc_nonce'] ) || ! current_user_can( 'manage_options' ) ) {
-            return;
-        }
-
-        if ( ! wp_verify_nonce( $_POST['wp_loc_mc_nonce'], 'wp_loc_mc_save' ) ) {
-            return;
-        }
-
-        $tab = sanitize_key( $_POST['wp_loc_mc_tab'] ?? 'currencies' );
         $config = WP_LOC_MC_Settings::get_config();
-        $notice = 'updated';
-
-        switch ( $tab ) {
-            case 'currencies':
-                $config = $this->save_currencies( $config );
-                break;
-            case 'language-map':
-                $config = $this->save_language_map( $config );
-                break;
-            case 'exchange-rates':
-                $config = $this->save_exchange_rates( $config );
-
-                if ( ! empty( $_POST['wp_loc_mc_fetch_now'] ) ) {
-                    WP_LOC_MC_Settings::update( $config );
-                    $notice = $this->fetch_rates_now( $config ) ? 'fetched' : 'fetch_failed';
-                    $config = WP_LOC_MC_Settings::get_config();
-                }
-                break;
-            case 'switcher':
-                $config = $this->save_switcher( $config );
-                break;
-        }
+        $config = $this->save_currencies( $config );
+        $config = $this->save_language_map( $config );
+        $config = $this->save_exchange_rates( $config );
+        $config = $this->save_switcher( $config );
 
         WP_LOC_MC_Settings::update( $config );
 
         if ( class_exists( 'WP_LOC_MC_Rates_Cron' ) ) {
             WP_LOC_MC_Rates_Cron::reschedule();
         }
-
-        wp_safe_redirect( add_query_arg(
-            [ 'page' => self::PAGE_SLUG, 'tab' => $tab, 'notice' => $notice ],
-            admin_url( 'admin.php' )
-        ) );
-        exit;
     }
 
     private function save_currencies( array $config ): array {
@@ -181,84 +137,23 @@ class WP_LOC_MC_Admin_Page {
         return $config;
     }
 
-    private function fetch_rates_now( array $config ): bool {
-        $service = $config['rate_service'] ?? 'manual';
+    public function render_tab(): void {
+        echo '<div class="wp-loc-settings-section">';
 
-        if ( $service === 'manual' || ! class_exists( 'WP_LOC_MC_Exchange_Rates' ) ) {
-            return false;
+        if ( ! WP_LOC_MC_Settings::is_enabled() ) {
+            echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Multi-currency is disabled — enable it in the Currencies section below.', 'wp-loc-mc' ) . '</p></div>';
         }
 
-        $result = WP_LOC_MC_Exchange_Rates::refresh_from_service( $service );
+        $this->render_currencies();
+        $this->render_language_map();
+        $this->render_exchange_rates();
+        $this->render_switcher();
 
-        return ! is_wp_error( $result ) && ! empty( $result );
-    }
-
-    public function render_page(): void {
-        $tab = $this->get_current_tab();
-
-        echo '<div class="wrap"><h1>' . esc_html__( 'Multi-currency', 'wp-loc-mc' ) . '</h1>';
-
-        $notice = sanitize_key( $_GET['notice'] ?? '' );
-
-        if ( $notice === 'updated' ) {
-            echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved.', 'wp-loc-mc' ) . '</p></div>';
-        } elseif ( $notice === 'fetched' ) {
-            echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Exchange rates updated from the service.', 'wp-loc-mc' ) . '</p></div>';
-        } elseif ( $notice === 'fetch_failed' ) {
-            echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__( 'Could not fetch exchange rates — check the service and API key.', 'wp-loc-mc' ) . '</p></div>';
-        }
-
-        $labels = [
-            'currencies'     => __( 'Currencies', 'wp-loc-mc' ),
-            'language-map'   => __( 'Language map', 'wp-loc-mc' ),
-            'exchange-rates' => __( 'Exchange rates', 'wp-loc-mc' ),
-            'switcher'       => __( 'Switcher', 'wp-loc-mc' ),
-        ];
-
-        echo '<nav class="nav-tab-wrapper">';
-
-        foreach ( $labels as $key => $label ) {
-            $url = add_query_arg( [ 'page' => self::PAGE_SLUG, 'tab' => $key ], admin_url( 'admin.php' ) );
-            echo '<a href="' . esc_url( $url ) . '" class="nav-tab' . ( $tab === $key ? ' nav-tab-active' : '' ) . '">' . esc_html( $label ) . '</a>';
-        }
-
-        echo '</nav>';
-
-        if ( ! WP_LOC_MC_Settings::is_enabled() && $tab !== 'currencies' ) {
-            echo '<div class="notice notice-warning"><p>' . esc_html__( 'Multi-currency is disabled — enable it on the Currencies tab.', 'wp-loc-mc' ) . '</p></div>';
-        }
-
-        echo '<form method="post">';
-        wp_nonce_field( 'wp_loc_mc_save', 'wp_loc_mc_nonce' );
-        echo '<input type="hidden" name="wp_loc_mc_tab" value="' . esc_attr( $tab ) . '">';
-
-        switch ( $tab ) {
-            case 'language-map':
-                $this->render_language_map_tab();
-                break;
-            case 'exchange-rates':
-                $this->render_exchange_rates_tab();
-                break;
-            case 'switcher':
-                $this->render_switcher_tab();
-                break;
-            default:
-                $this->render_currencies_tab();
-        }
-
-        submit_button();
-        echo '</form>';
-
-        echo '<hr />';
-        echo '<h2>' . esc_html__( 'How it works', 'wp-loc-mc' ) . '</h2>';
-        echo '<p>' . esc_html__( 'Multi-currency for WooCommerce, language-aware via WP-LOC: each language can have its own display currency, managed on the Language map tab. Prices are converted on the fly using the exchange rates configured on the Exchange rates tab; the base currency is set in WooCommerce → Settings → General and is never touched by this plugin.', 'wp-loc-mc' ) . '</p>';
-        echo '<p>' . esc_html__( 'At checkout the active currency is locked onto the order (WooCommerce stores it natively as _order_currency). Item totals are already in the display currency because price filters run before WC calculates totals, so the order is stored in the customer\'s display currency — not the base currency.', 'wp-loc-mc' ) . '</p>';
-        echo '<p>' . esc_html__( 'The settings page has four tabs: Currencies (enable the feature, add/remove currencies, configure symbol and rounding), Language map (link each WP-LOC language to a currency or switch to customer-choice mode), Exchange rates (enter rates manually; auto-update via an external API is available but disabled by default), and Switcher (template and display options for the frontend currency switcher widget).', 'wp-loc-mc' ) . '</p>';
-
+        echo '<p class="description">' . esc_html__( 'Prices are converted on the fly using the exchange rates below; the base currency is set in WooCommerce → Settings → General and is never touched by this plugin. At checkout the active currency is locked onto the order (_order_currency), so orders are stored in the customer\'s display currency.', 'wp-loc-mc' ) . '</p>';
         echo '</div>';
     }
 
-    private function render_currencies_tab(): void {
+    private function render_currencies(): void {
         $base = WP_LOC_MC_Settings::base_currency();
         $currencies = WP_LOC_MC_Settings::get_currencies();
         $map = WP_LOC_MC_Settings::get_config()['language_currency_map'] ?? [];
@@ -319,7 +214,7 @@ class WP_LOC_MC_Admin_Page {
         echo '</select></label></p>';
     }
 
-    private function render_language_map_tab(): void {
+    private function render_language_map(): void {
         $mode = WP_LOC_MC_Settings::get_mode();
         $codes = WP_LOC_MC_Settings::get_currency_codes();
 
@@ -355,7 +250,7 @@ class WP_LOC_MC_Admin_Page {
         echo '</select>';
     }
 
-    private function render_exchange_rates_tab(): void {
+    private function render_exchange_rates(): void {
         $config = WP_LOC_MC_Settings::get_config();
         $base = WP_LOC_MC_Settings::base_currency();
         $updated_at = (int) ( $config['rates_updated_at'] ?? 0 );
@@ -405,7 +300,7 @@ class WP_LOC_MC_Admin_Page {
         // --- end disabled ---
     }
 
-    private function render_switcher_tab(): void {
+    private function render_switcher(): void {
         $switcher = WP_LOC_MC_Settings::get_config()['switcher'] ?? [];
         $template = $switcher['template'] ?? 'dropdown';
 

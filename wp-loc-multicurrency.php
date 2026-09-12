@@ -36,7 +36,7 @@ add_action( 'plugins_loaded', function () {
 }, 20 );
 
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), function ( $links ) {
-    $url = admin_url( 'admin.php?page=wp-loc-multicurrency' );
+    $url = admin_url( 'admin.php?page=wp-loc-settings&tab=multicurrency' );
     array_unshift( $links, '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'wp-loc-mc' ) . '</a>' );
     return $links;
 } );
