@@ -23,7 +23,7 @@ Multi-currency is **opt-in**: everything stays off until enabled in settings.
 
 ## Settings
 
-`Multilingual → Multi-currency` in wp-admin (tabs: Currencies / Language map / Exchange rates / Switcher).
+`Multilingual → Settings → Multi-currency` tab in wp-admin (sections: Currencies / Language map / Exchange rates / Switcher; requires the wp-loc settings extension hooks).
 
 Switcher on the front end: widget, `[wp_loc_currency_switcher]` shortcode, or the `wp-loc-mc/currency-switcher` block. In language mode the switcher renders nothing — currency follows the language switcher.
 
